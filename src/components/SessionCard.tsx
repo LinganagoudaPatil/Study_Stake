@@ -1,19 +1,19 @@
 import { motion } from "framer-motion";
-import { StudySession } from "@/types/studystake";
+import { DbStudySession } from "@/hooks/useStudySessions";
 import { useNavigate } from "react-router-dom";
-import { Clock, Users, MapPin, Coins, Video, Building2 } from "lucide-react";
+import { Clock, Users, Coins, Video, Building2 } from "lucide-react";
 import { format } from "date-fns";
+import { truncateAddress } from "@/lib/algorand";
 
 interface SessionCardProps {
-  session: StudySession;
+  session: DbStudySession;
+  participantCount?: number;
   index: number;
 }
 
-const SessionCard = ({ session, index }: SessionCardProps) => {
+const SessionCard = ({ session, participantCount = 0, index }: SessionCardProps) => {
   const navigate = useNavigate();
   const isCompleted = session.status === "completed";
-  const attendedCount = session.participants.filter((p) => p.status === "attended").length;
-  const missedCount = session.participants.filter((p) => p.status === "missed").length;
 
   return (
     <motion.div
@@ -23,7 +23,6 @@ const SessionCard = ({ session, index }: SessionCardProps) => {
       onClick={() => navigate(`/session/${session.id}`)}
       className="glass rounded-xl p-5 cursor-pointer group hover:border-primary/20 transition-all hover:glow"
     >
-      {/* Status badge */}
       <div className="flex items-center justify-between mb-3">
         <span
           className={`text-xs font-mono px-2.5 py-1 rounded-full ${
@@ -32,11 +31,11 @@ const SessionCard = ({ session, index }: SessionCardProps) => {
               : "bg-primary/10 text-primary"
           }`}
         >
-          {isCompleted ? "COMPLETED" : "UPCOMING"}
+          {session.status.toUpperCase()}
         </span>
         <div className="flex items-center gap-1 text-sm font-mono text-primary">
           <Coins className="w-3.5 h-3.5" />
-          {session.stakeAmount} ALGO
+          {session.stake_amount} ALGO
         </div>
       </div>
 
@@ -50,10 +49,10 @@ const SessionCard = ({ session, index }: SessionCardProps) => {
       <div className="space-y-2 text-sm text-muted-foreground">
         <div className="flex items-center gap-2">
           <Clock className="w-4 h-4 shrink-0" />
-          {format(session.dateTime, "MMM d, yyyy · h:mm a")}
+          {format(new Date(session.date_time), "MMM d, yyyy · h:mm a")}
         </div>
         <div className="flex items-center gap-2">
-          {session.locationType === "virtual" ? (
+          {session.location_type === "virtual" ? (
             <Video className="w-4 h-4 shrink-0" />
           ) : (
             <Building2 className="w-4 h-4 shrink-0" />
@@ -62,25 +61,17 @@ const SessionCard = ({ session, index }: SessionCardProps) => {
         </div>
         <div className="flex items-center gap-2">
           <Users className="w-4 h-4 shrink-0" />
-          {isCompleted ? (
-            <span>
-              <span className="text-success">{attendedCount} attended</span>
-              {missedCount > 0 && (
-                <span className="text-destructive"> · {missedCount} missed</span>
-              )}
-            </span>
-          ) : (
-            <span>
-              {session.participants.length}/{session.maxParticipants} joined
-            </span>
-          )}
+          <span>
+            {participantCount}/{session.max_participants} joined
+          </span>
         </div>
       </div>
 
-      {/* Host */}
       <div className="mt-4 pt-3 border-t border-border flex items-center justify-between">
         <span className="text-xs text-muted-foreground">
-          Host: <span className="font-mono text-foreground">{session.hostName}</span>
+          Host: <span className="font-mono text-foreground">
+            {session.host_name || truncateAddress(session.host_wallet)}
+          </span>
         </span>
       </div>
     </motion.div>

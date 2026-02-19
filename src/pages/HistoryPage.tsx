@@ -1,14 +1,11 @@
 import { motion } from "framer-motion";
-import { mockSessions } from "@/data/mockData";
+import { useSessions } from "@/hooks/useStudySessions";
 import SessionCard from "@/components/SessionCard";
-import { History as HistoryIcon, Users, Coins, TrendingUp } from "lucide-react";
+import { History as HistoryIcon, Loader2 } from "lucide-react";
 
 const HistoryPage = () => {
-  const completed = mockSessions.filter((s) => s.status === "completed");
-  const totalRedistributed = completed.reduce((sum, s) => {
-    const missed = s.participants.filter((p) => p.status === "missed").length;
-    return sum + missed * s.stakeAmount;
-  }, 0);
+  const { data: allSessions, isLoading } = useSessions();
+  const completed = (allSessions || []).filter((s) => s.status === "completed");
 
   return (
     <div className="min-h-screen pt-24 pb-12 px-4">
@@ -19,37 +16,26 @@ const HistoryPage = () => {
           </h1>
           <p className="text-muted-foreground mb-8">All past study sessions and their outcomes</p>
 
-          {/* Summary Stats */}
           <div className="grid grid-cols-3 gap-4 mb-8">
             <div className="glass rounded-xl p-4 text-center">
               <p className="text-2xl font-bold font-mono">{completed.length}</p>
               <p className="text-xs text-muted-foreground">Completed</p>
             </div>
             <div className="glass rounded-xl p-4 text-center">
-              <p className="text-2xl font-bold font-mono text-primary">
-                {totalRedistributed.toFixed(1)}
-              </p>
+              <p className="text-2xl font-bold font-mono text-primary">—</p>
               <p className="text-xs text-muted-foreground">ALGO Redistributed</p>
             </div>
             <div className="glass rounded-xl p-4 text-center">
-              <p className="text-2xl font-bold font-mono text-success">
-                {completed.length > 0
-                  ? Math.round(
-                      (completed.reduce(
-                        (sum, s) => sum + s.participants.filter((p) => p.status === "attended").length,
-                        0
-                      ) /
-                        completed.reduce((sum, s) => sum + s.participants.length, 0)) *
-                        100
-                    )
-                  : 0}
-                %
-              </p>
+              <p className="text-2xl font-bold font-mono text-success">—</p>
               <p className="text-xs text-muted-foreground">Avg. Attendance</p>
             </div>
           </div>
 
-          {completed.length === 0 ? (
+          {isLoading ? (
+            <div className="flex items-center justify-center py-12">
+              <Loader2 className="w-6 h-6 text-primary animate-spin" />
+            </div>
+          ) : completed.length === 0 ? (
             <div className="glass rounded-xl p-12 text-center">
               <HistoryIcon className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
               <p className="text-muted-foreground">No completed sessions yet</p>

@@ -14,7 +14,125 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      profiles: {
+        Row: {
+          created_at: string
+          display_name: string | null
+          id: string
+          sessions_attended: number | null
+          sessions_created: number | null
+          total_earned: number | null
+          updated_at: string
+          wallet_address: string
+        }
+        Insert: {
+          created_at?: string
+          display_name?: string | null
+          id?: string
+          sessions_attended?: number | null
+          sessions_created?: number | null
+          total_earned?: number | null
+          updated_at?: string
+          wallet_address: string
+        }
+        Update: {
+          created_at?: string
+          display_name?: string | null
+          id?: string
+          sessions_attended?: number | null
+          sessions_created?: number | null
+          total_earned?: number | null
+          updated_at?: string
+          wallet_address?: string
+        }
+        Relationships: []
+      }
+      session_participants: {
+        Row: {
+          display_name: string | null
+          id: string
+          joined_at: string
+          session_id: string
+          status: string
+          tx_id: string | null
+          wallet_address: string
+        }
+        Insert: {
+          display_name?: string | null
+          id?: string
+          joined_at?: string
+          session_id: string
+          status?: string
+          tx_id?: string | null
+          wallet_address: string
+        }
+        Update: {
+          display_name?: string | null
+          id?: string
+          joined_at?: string
+          session_id?: string
+          status?: string
+          tx_id?: string | null
+          wallet_address?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "session_participants_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "study_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      study_sessions: {
+        Row: {
+          created_at: string
+          date_time: string
+          description: string | null
+          host_name: string | null
+          host_wallet: string
+          id: string
+          location: string
+          location_type: string
+          max_participants: number
+          stake_amount: number
+          status: string
+          subject: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          date_time: string
+          description?: string | null
+          host_name?: string | null
+          host_wallet: string
+          id?: string
+          location: string
+          location_type?: string
+          max_participants?: number
+          stake_amount?: number
+          status?: string
+          subject: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          date_time?: string
+          description?: string | null
+          host_name?: string | null
+          host_wallet?: string
+          id?: string
+          location?: string
+          location_type?: string
+          max_participants?: number
+          stake_amount?: number
+          status?: string
+          subject?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
