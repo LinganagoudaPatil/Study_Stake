@@ -12,7 +12,7 @@ const navItems = [
 ];
 
 const Navbar = () => {
-  const { connected, user, connect, disconnect } = useWallet();
+  const { connected, displayAddress, balance, connect, disconnect } = useWallet();
   const location = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -55,8 +55,8 @@ const Navbar = () => {
             {connected ? (
               <div className="flex items-center gap-3">
                 <div className="text-right">
-                  <p className="text-xs text-muted-foreground">Connected</p>
-                  <p className="text-sm font-mono text-foreground">{user?.walletAddress}</p>
+                  <p className="text-xs text-muted-foreground">{balance.toFixed(2)} ALGO</p>
+                  <p className="text-sm font-mono text-foreground">{displayAddress}</p>
                 </div>
                 <Button
                   variant="outline"
@@ -112,7 +112,7 @@ const Navbar = () => {
                 onClick={() => { disconnect(); setMobileOpen(false); }}
                 className="w-full border-destructive/30 text-destructive"
               >
-                Disconnect ({user?.walletAddress})
+                Disconnect ({displayAddress})
               </Button>
             ) : (
               <Button
