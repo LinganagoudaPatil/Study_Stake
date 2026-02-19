@@ -53,27 +53,46 @@ export const WalletProvider = ({ children }: { children: ReactNode }) => {
   }, [address]);
 
   const handleDisconnect = useCallback(() => {
-    peraWallet.disconnect();
+    try {
+      peraWallet.disconnect();
+    } catch {
+      // Already disconnected
+    }
     setAddress(null);
     setBalance(0);
   }, []);
 
   const connect = useCallback(async () => {
     try {
+      // Disconnect any existing session first to avoid "Session currently connected"
+      try {
+        await peraWallet.disconnect();
+      } catch {
+        // No existing session, that's fine
+      }
+
       const accounts = await peraWallet.connect();
-      const acct = accounts[0];
+      const acct = accounts?.[0];
+      if (!acct) {
+        toast.error("No account returned from wallet");
+        return;
+      }
       setAddress(acct);
       peraWallet.connector?.on("disconnect", handleDisconnect);
       toast.success("Wallet connected!", {
         description: `Connected as ${truncateAddress(acct)}`,
       });
     } catch (error: any) {
-      if (error?.data?.type !== "CONNECT_MODAL_CLOSED") {
-        console.error("Wallet connect error:", error);
-        toast.error("Failed to connect wallet", {
-          description: error?.message || "Please try again",
-        });
+      if (
+        error?.data?.type === "CONNECT_MODAL_CLOSED" ||
+        error?.data?.type === "CONNECT_CANCELLED"
+      ) {
+        return; // User closed modal, not an error
       }
+      console.error("Wallet connect error:", error);
+      toast.error("Failed to connect wallet", {
+        description: error?.message || "Please try again",
+      });
     }
   }, [handleDisconnect]);
 
@@ -82,13 +101,14 @@ export const WalletProvider = ({ children }: { children: ReactNode }) => {
     peraWallet
       .reconnectSession()
       .then((accounts) => {
-        if (accounts.length > 0) {
+        if (accounts && accounts.length > 0) {
           setAddress(accounts[0]);
           peraWallet.connector?.on("disconnect", handleDisconnect);
         }
       })
       .catch(() => {
-        // No previous session
+        // No previous session — clear any stale state
+        try { peraWallet.disconnect(); } catch { /* noop */ }
       });
   }, [handleDisconnect]);
 
