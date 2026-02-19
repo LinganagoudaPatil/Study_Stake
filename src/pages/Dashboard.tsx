@@ -1,6 +1,6 @@
 import { motion } from "framer-motion";
 import { useWallet } from "@/contexts/WalletContext";
-import { mockSessions } from "@/data/mockData";
+import { useSessions } from "@/hooks/useStudySessions";
 import { useNavigate } from "react-router-dom";
 import {
   Coins,
@@ -9,20 +9,22 @@ import {
   CheckCircle2,
   Plus,
   ArrowRight,
-  Clock,
-  Users,
-  MapPin,
+  Loader2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { format } from "date-fns";
 import SessionCard from "@/components/SessionCard";
 
 const Dashboard = () => {
   const { displayAddress, balance } = useWallet();
   const navigate = useNavigate();
 
-  const upcoming = mockSessions.filter((s) => s.status === "upcoming");
-  const past = mockSessions.filter((s) => s.status === "completed");
+  const { data: allSessions, isLoading } = useSessions();
+
+  const now = new Date();
+  const upcoming = (allSessions || []).filter(
+    (s) => s.status === "upcoming" || s.status === "active"
+  );
+  const past = (allSessions || []).filter((s) => s.status === "completed");
 
   const statCards = [
     {
@@ -33,22 +35,22 @@ const Dashboard = () => {
       bg: "bg-primary/10",
     },
     {
-      label: "Attendance Rate",
-      value: "92%",
+      label: "Total Sessions",
+      value: String(allSessions?.length || 0),
       icon: TrendingUp,
       accent: "text-success",
       bg: "bg-success/10",
     },
     {
-      label: "Sessions Attended",
-      value: "23",
+      label: "Upcoming",
+      value: String(upcoming.length),
       icon: CheckCircle2,
       accent: "text-accent",
       bg: "bg-accent/10",
     },
     {
-      label: "Sessions Created",
-      value: "8",
+      label: "Completed",
+      value: String(past.length),
       icon: Calendar,
       accent: "text-warning",
       bg: "bg-warning/10",
@@ -58,7 +60,6 @@ const Dashboard = () => {
   return (
     <div className="min-h-screen pt-24 pb-12 px-4">
       <div className="max-w-6xl mx-auto">
-        {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
           <div>
             <h1 className="text-3xl font-bold">
@@ -75,7 +76,6 @@ const Dashboard = () => {
           </Button>
         </div>
 
-        {/* Stats */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-10">
           {statCards.map((stat, i) => (
             <motion.div
@@ -94,39 +94,51 @@ const Dashboard = () => {
           ))}
         </div>
 
-        {/* Upcoming */}
-        <div className="mb-10">
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-xl font-semibold">Upcoming Sessions</h2>
-            <span className="text-sm text-muted-foreground">{upcoming.length} sessions</span>
+        {isLoading ? (
+          <div className="flex items-center justify-center py-12">
+            <Loader2 className="w-6 h-6 text-primary animate-spin" />
           </div>
-          {upcoming.length === 0 ? (
-            <div className="glass rounded-xl p-8 text-center">
-              <p className="text-muted-foreground">No upcoming sessions</p>
+        ) : (
+          <>
+            <div className="mb-10">
+              <div className="flex items-center justify-between mb-4">
+                <h2 className="text-xl font-semibold">Upcoming Sessions</h2>
+                <span className="text-sm text-muted-foreground">{upcoming.length} sessions</span>
+              </div>
+              {upcoming.length === 0 ? (
+                <div className="glass rounded-xl p-8 text-center">
+                  <p className="text-muted-foreground">No upcoming sessions. Create one!</p>
+                </div>
+              ) : (
+                <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {upcoming.map((session, i) => (
+                    <SessionCard key={session.id} session={session} index={i} />
+                  ))}
+                </div>
+              )}
             </div>
-          ) : (
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {upcoming.map((session, i) => (
-                <SessionCard key={session.id} session={session} index={i} />
-              ))}
-            </div>
-          )}
-        </div>
 
-        {/* Recent */}
-        <div>
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-xl font-semibold">Recent Sessions</h2>
-            <Button variant="ghost" size="sm" onClick={() => navigate("/history")} className="text-muted-foreground hover:text-foreground">
-              View All <ArrowRight className="w-4 h-4 ml-1" />
-            </Button>
-          </div>
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {past.slice(0, 3).map((session, i) => (
-              <SessionCard key={session.id} session={session} index={i} />
-            ))}
-          </div>
-        </div>
+            <div>
+              <div className="flex items-center justify-between mb-4">
+                <h2 className="text-xl font-semibold">Recent Sessions</h2>
+                <Button variant="ghost" size="sm" onClick={() => navigate("/history")} className="text-muted-foreground hover:text-foreground">
+                  View All <ArrowRight className="w-4 h-4 ml-1" />
+                </Button>
+              </div>
+              {past.length === 0 ? (
+                <div className="glass rounded-xl p-8 text-center">
+                  <p className="text-muted-foreground">No completed sessions yet</p>
+                </div>
+              ) : (
+                <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {past.slice(0, 3).map((session, i) => (
+                    <SessionCard key={session.id} session={session} index={i} />
+                  ))}
+                </div>
+              )}
+            </div>
+          </>
+        )}
       </div>
     </div>
   );
