@@ -24,8 +24,9 @@ import { useState } from "react";
 const SessionDetail = () => {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { user, connected } = useWallet();
+  const { address, connected, peraWallet } = useWallet();
   const [showQR, setShowQR] = useState(false);
+  const [staking, setStaking] = useState(false);
 
   const session = mockSessions.find((s) => s.id === id);
 
@@ -37,16 +38,26 @@ const SessionDetail = () => {
     );
   }
 
-  const isHost = user?.walletAddress === session.hostWallet;
+  const isHost = address === session.hostWallet;
   const isCompleted = session.status === "completed";
-  const isParticipant = session.participants.some((p) => p.wallet === user?.walletAddress);
+  const isParticipant = session.participants.some((p) => p.wallet === address);
   const attendedCount = session.participants.filter((p) => p.status === "attended").length;
   const missedCount = session.participants.filter((p) => p.status === "missed").length;
 
-  const handleJoin = () => {
-    toast.success("Joined session! (Demo mode)", {
-      description: `${session.stakeAmount} ALGO would be staked via smart contract.`,
-    });
+  const handleJoin = async () => {
+    if (!address) return;
+    setStaking(true);
+    try {
+      const { stakeAlgo } = await import("@/lib/staking");
+      const result = await stakeAlgo(peraWallet, address, session.stakeAmount, session.id);
+      if (result.success) {
+        toast.success("Successfully staked!", {
+          description: `TxID: ${result.txId?.slice(0, 12)}...`,
+        });
+      }
+    } finally {
+      setStaking(false);
+    }
   };
 
   return (
@@ -129,10 +140,11 @@ const SessionDetail = () => {
               {!isParticipant && (
                 <Button
                   onClick={handleJoin}
+                  disabled={staking}
                   className="bg-primary text-primary-foreground hover:bg-primary/90 glow"
                 >
                   <Coins className="w-4 h-4 mr-2" />
-                  Stake {session.stakeAmount} ALGO & Join
+                  {staking ? "Signing Transaction..." : `Stake ${session.stakeAmount} ALGO & Join`}
                 </Button>
               )}
               {isHost && (

@@ -18,7 +18,7 @@ import { format } from "date-fns";
 import SessionCard from "@/components/SessionCard";
 
 const Dashboard = () => {
-  const { user } = useWallet();
+  const { displayAddress, balance } = useWallet();
   const navigate = useNavigate();
 
   const upcoming = mockSessions.filter((s) => s.status === "upcoming");
@@ -26,29 +26,29 @@ const Dashboard = () => {
 
   const statCards = [
     {
-      label: "ALGO Earned",
-      value: `${user?.totalEarned ?? 0} ALGO`,
+      label: "Wallet Balance",
+      value: `${balance.toFixed(2)} ALGO`,
       icon: Coins,
       accent: "text-primary",
       bg: "bg-primary/10",
     },
     {
       label: "Attendance Rate",
-      value: `${user?.attendanceRate ?? 0}%`,
+      value: "92%",
       icon: TrendingUp,
       accent: "text-success",
       bg: "bg-success/10",
     },
     {
       label: "Sessions Attended",
-      value: String(user?.sessionsAttended ?? 0),
+      value: "23",
       icon: CheckCircle2,
       accent: "text-accent",
       bg: "bg-accent/10",
     },
     {
       label: "Sessions Created",
-      value: String(user?.sessionsCreated ?? 0),
+      value: "8",
       icon: Calendar,
       accent: "text-warning",
       bg: "bg-warning/10",
@@ -62,7 +62,7 @@ const Dashboard = () => {
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
           <div>
             <h1 className="text-3xl font-bold">
-              Welcome back, <span className="gradient-text">{user?.displayName}</span>
+              Welcome back, <span className="gradient-text font-mono">{displayAddress}</span>
             </h1>
             <p className="text-muted-foreground mt-1">Here's your study staking overview</p>
           </div>
