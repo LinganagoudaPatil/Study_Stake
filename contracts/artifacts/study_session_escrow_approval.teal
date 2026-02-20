@@ -1,0 +1,532 @@
+#pragma version 8
+txn ApplicationID
+int 0
+==
+bnz main_l36
+txn OnCompletion
+int OptIn
+==
+bnz main_l35
+txn OnCompletion
+int CloseOut
+==
+bnz main_l34
+txn OnCompletion
+int UpdateApplication
+==
+bnz main_l33
+txn OnCompletion
+int DeleteApplication
+==
+bnz main_l32
+txn OnCompletion
+int NoOp
+==
+bnz main_l7
+err
+main_l7:
+txna ApplicationArgs 0
+byte "stake"
+==
+bnz main_l31
+txna ApplicationArgs 0
+byte "set_status"
+==
+bnz main_l26
+txna ApplicationArgs 0
+byte "finalize"
+==
+bnz main_l22
+txna ApplicationArgs 0
+byte "claim"
+==
+bnz main_l14
+txna ApplicationArgs 0
+byte "host_claim"
+==
+bnz main_l13
+err
+main_l13:
+txn NumAppArgs
+int 1
+==
+assert
+txn RekeyTo
+global ZeroAddress
+==
+assert
+byte "finalized"
+app_global_get
+int 1
+==
+assert
+txn Sender
+byte "host"
+app_global_get
+==
+assert
+byte "rem_claimed"
+app_global_get
+int 0
+==
+assert
+byte "remainder"
+app_global_get
+int 0
+>
+assert
+byte "rem_claimed"
+int 1
+app_global_put
+global CurrentApplicationAddress
+balance
+global CurrentApplicationAddress
+min_balance
+-
+byte "remainder"
+app_global_get
+>=
+assert
+itxn_begin
+int pay
+itxn_field TypeEnum
+txn Sender
+itxn_field Receiver
+byte "remainder"
+app_global_get
+itxn_field Amount
+int 0
+itxn_field Fee
+itxn_submit
+int 1
+return
+main_l14:
+txn NumAppArgs
+int 1
+==
+assert
+txn RekeyTo
+global ZeroAddress
+==
+assert
+byte "finalized"
+app_global_get
+int 1
+==
+assert
+txn Sender
+byte "claimed"
+app_local_get
+int 0
+==
+assert
+txn Sender
+byte "staked"
+app_local_get
+byte "stake_amt"
+app_global_get
+==
+assert
+txn Sender
+byte "status"
+app_local_get
+int 1
+==
+bnz main_l21
+txn Sender
+byte "status"
+app_local_get
+int 2
+==
+bnz main_l20
+int 0
+return
+main_l17:
+txn Sender
+byte "claimed"
+int 1
+app_local_put
+load 2
+int 0
+>
+bnz main_l19
+main_l18:
+int 1
+return
+main_l19:
+global CurrentApplicationAddress
+balance
+global CurrentApplicationAddress
+min_balance
+-
+load 2
+>=
+assert
+itxn_begin
+int pay
+itxn_field TypeEnum
+txn Sender
+itxn_field Receiver
+load 2
+itxn_field Amount
+int 0
+itxn_field Fee
+itxn_submit
+b main_l18
+main_l20:
+int 0
+store 2
+b main_l17
+main_l21:
+byte "stake_amt"
+app_global_get
+byte "share"
+app_global_get
++
+store 2
+b main_l17
+main_l22:
+txn NumAppArgs
+int 1
+==
+assert
+txn RekeyTo
+global ZeroAddress
+==
+assert
+txn Sender
+byte "admin"
+app_global_get
+==
+assert
+global Round
+byte "end_round"
+app_global_get
+>=
+assert
+byte "finalized"
+app_global_get
+int 0
+==
+assert
+byte "total_attended"
+app_global_get
+int 0
+>
+bnz main_l25
+int 0
+store 0
+byte "forfeited"
+app_global_get
+store 1
+main_l24:
+byte "share"
+load 0
+app_global_put
+byte "remainder"
+load 1
+app_global_put
+byte "finalized"
+int 1
+app_global_put
+int 1
+return
+main_l25:
+byte "forfeited"
+app_global_get
+byte "total_attended"
+app_global_get
+/
+store 0
+byte "forfeited"
+app_global_get
+load 0
+byte "total_attended"
+app_global_get
+*
+-
+store 1
+b main_l24
+main_l26:
+txn NumAppArgs
+int 2
+==
+assert
+txn RekeyTo
+global ZeroAddress
+==
+assert
+txn Sender
+byte "admin"
+app_global_get
+==
+assert
+global Round
+byte "end_round"
+app_global_get
+>=
+assert
+byte "finalized"
+app_global_get
+int 0
+==
+assert
+txna Accounts 1
+global ZeroAddress
+!=
+assert
+txna Accounts 1
+global CurrentApplicationID
+app_opted_in
+assert
+txna Accounts 1
+byte "staked"
+app_local_get
+byte "stake_amt"
+app_global_get
+==
+assert
+txna Accounts 1
+byte "status"
+app_local_get
+int 0
+==
+assert
+txna ApplicationArgs 1
+btoi
+int 1
+==
+txna ApplicationArgs 1
+btoi
+int 2
+==
+||
+assert
+txna Accounts 1
+byte "status"
+txna ApplicationArgs 1
+btoi
+app_local_put
+txna ApplicationArgs 1
+btoi
+int 1
+==
+bnz main_l30
+main_l27:
+txna ApplicationArgs 1
+btoi
+int 2
+==
+bnz main_l29
+main_l28:
+int 1
+return
+main_l29:
+byte "total_missed"
+byte "total_missed"
+app_global_get
+int 1
++
+app_global_put
+byte "forfeited"
+byte "forfeited"
+app_global_get
+byte "stake_amt"
+app_global_get
++
+app_global_put
+b main_l28
+main_l30:
+byte "total_attended"
+byte "total_attended"
+app_global_get
+int 1
++
+app_global_put
+b main_l27
+main_l31:
+global GroupSize
+int 2
+==
+assert
+txn GroupIndex
+int 1
+==
+assert
+txn RekeyTo
+global ZeroAddress
+==
+assert
+global Round
+byte "end_round"
+app_global_get
+<
+assert
+byte "finalized"
+app_global_get
+int 0
+==
+assert
+txn Sender
+byte "staked"
+app_local_get
+int 0
+==
+assert
+txn Sender
+byte "claimed"
+app_local_get
+int 0
+==
+assert
+gtxn 0 TypeEnum
+int pay
+==
+assert
+gtxn 0 Sender
+txn Sender
+==
+assert
+gtxn 0 Receiver
+global CurrentApplicationAddress
+==
+assert
+gtxn 0 Amount
+byte "stake_amt"
+app_global_get
+==
+assert
+gtxn 0 CloseRemainderTo
+global ZeroAddress
+==
+assert
+gtxn 0 RekeyTo
+global ZeroAddress
+==
+assert
+txn Sender
+byte "staked"
+byte "stake_amt"
+app_global_get
+app_local_put
+byte "total_staked"
+byte "total_staked"
+app_global_get
+byte "stake_amt"
+app_global_get
++
+app_global_put
+int 1
+return
+main_l32:
+txn RekeyTo
+global ZeroAddress
+==
+assert
+txn Sender
+byte "admin"
+app_global_get
+==
+assert
+global CurrentApplicationAddress
+balance
+global CurrentApplicationAddress
+min_balance
+==
+assert
+int 1
+return
+main_l33:
+txn RekeyTo
+global ZeroAddress
+==
+assert
+int 0
+return
+main_l34:
+txn RekeyTo
+global ZeroAddress
+==
+assert
+txn Sender
+byte "staked"
+app_local_get
+int 0
+==
+txn Sender
+byte "claimed"
+app_local_get
+int 1
+==
+||
+assert
+int 1
+return
+main_l35:
+txn RekeyTo
+global ZeroAddress
+==
+assert
+txn Sender
+byte "staked"
+int 0
+app_local_put
+txn Sender
+byte "status"
+int 0
+app_local_put
+txn Sender
+byte "claimed"
+int 0
+app_local_put
+int 1
+return
+main_l36:
+txn NumAppArgs
+int 4
+==
+assert
+byte "admin"
+txna ApplicationArgs 0
+app_global_put
+byte "host"
+txna ApplicationArgs 1
+app_global_put
+byte "stake_amt"
+txna ApplicationArgs 2
+btoi
+app_global_put
+byte "end_round"
+txna ApplicationArgs 3
+btoi
+app_global_put
+byte "total_staked"
+int 0
+app_global_put
+byte "total_attended"
+int 0
+app_global_put
+byte "total_missed"
+int 0
+app_global_put
+byte "forfeited"
+int 0
+app_global_put
+byte "finalized"
+int 0
+app_global_put
+byte "share"
+int 0
+app_global_put
+byte "remainder"
+int 0
+app_global_put
+byte "rem_claimed"
+int 0
+app_global_put
+txn RekeyTo
+global ZeroAddress
+==
+assert
+int 1
+return

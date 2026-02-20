@@ -2,7 +2,8 @@
 
 ## Project info
 
-**URL**: https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID
+**Live app**: [https://44dc65ac-ed97-4f3f-b198-b8e135baaa96.lovableproject.com](https://44dc65ac-ed97-4f3f-b198-b8e135baaa96.lovableproject.com)  
+**Lovable**: https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID
 
 ## How can I edit this code?
 
@@ -35,6 +36,10 @@ npm i
 # Step 4: Start the development server with auto-reloading and an instant preview.
 npm run dev
 ```
+
+**Check-in QR from a phone (local dev)**
+
+The dev server listens on all interfaces (port 8080), so participants on the same WiFi can scan the check-in QR from their phone. Open the app using your computer’s local IP instead of localhost (e.g. `http://192.168.1.5:8080`). Find your IP: Windows `ipconfig`, Mac/Linux `ifconfig`. Then open the session, show the QR—scanning from a phone will work.
 
 **Edit a file directly in GitHub**
 

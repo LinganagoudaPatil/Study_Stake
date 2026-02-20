@@ -10,7 +10,9 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "contracts:compile": "python contracts/pyteal/study_session_escrow.py",
+    "contracts:deploy:session-escrow": "node scripts/deploy-session-escrow.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.10.0",

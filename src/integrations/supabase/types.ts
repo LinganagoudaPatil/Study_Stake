@@ -90,6 +90,7 @@ export type Database = {
           created_at: string
           date_time: string
           description: string | null
+          distribution_tx_id: string | null
           host_name: string | null
           host_wallet: string
           id: string
@@ -105,6 +106,7 @@ export type Database = {
           created_at?: string
           date_time: string
           description?: string | null
+          distribution_tx_id?: string | null
           host_name?: string | null
           host_wallet: string
           id?: string
@@ -120,6 +122,7 @@ export type Database = {
           created_at?: string
           date_time?: string
           description?: string | null
+          distribution_tx_id?: string | null
           host_name?: string | null
           host_wallet?: string
           id?: string

@@ -9,6 +9,7 @@ import LandingPage from "@/pages/LandingPage";
 import Dashboard from "@/pages/Dashboard";
 import CreateSession from "@/pages/CreateSession";
 import SessionDetail from "@/pages/SessionDetail";
+import CheckIn from "@/pages/CheckIn";
 import HistoryPage from "@/pages/HistoryPage";
 import NotFound from "./pages/NotFound";
 
@@ -28,6 +29,7 @@ const AppRoutes = () => (
       <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
       <Route path="/create" element={<ProtectedRoute><CreateSession /></ProtectedRoute>} />
       <Route path="/session/:id" element={<ProtectedRoute><SessionDetail /></ProtectedRoute>} />
+      <Route path="/checkin/:sessionId" element={<CheckIn />} />
       <Route path="/history" element={<ProtectedRoute><HistoryPage /></ProtectedRoute>} />
       <Route path="*" element={<NotFound />} />
     </Routes>

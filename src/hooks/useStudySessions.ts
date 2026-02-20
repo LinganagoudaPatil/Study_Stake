@@ -13,6 +13,7 @@ export interface DbStudySession {
   host_wallet: string;
   host_name: string | null;
   status: string;
+  distribution_tx_id: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -48,32 +49,42 @@ export const useSessions = (status?: string) => {
   });
 };
 
-// Fetch single session with participants
+// Fetch single session with participants (two queries for reliability on mobile)
+const SESSION_QUERY_TIMEOUT_MS = 15000;
+
 export const useSession = (id: string | undefined) => {
   return useQuery({
     queryKey: ["session", id],
     enabled: !!id,
+    staleTime: 30_000, // 30s
+    retry: 1,
     queryFn: async () => {
-      const { data: session, error: sessionError } = await supabase
-        .from("study_sessions")
-        .select("*")
-        .eq("id", id!)
-        .single();
+      const timeoutPromise = new Promise<never>((_, reject) =>
+        setTimeout(() => reject(new Error("Request timed out")), SESSION_QUERY_TIMEOUT_MS)
+      );
 
-      if (sessionError) throw sessionError;
+      const fetchPromise = (async () => {
+        const { data: session, error: sessionError } = await supabase
+          .from("study_sessions")
+          .select("*")
+          .eq("id", id!)
+          .single();
+        if (sessionError) throw sessionError;
 
-      const { data: participants, error: partError } = await supabase
-        .from("session_participants")
-        .select("*")
-        .eq("session_id", id!)
-        .order("joined_at", { ascending: true });
+        const { data: participants, error: partError } = await supabase
+          .from("session_participants")
+          .select("*")
+          .eq("session_id", id!)
+          .order("joined_at", { ascending: true });
+        if (partError) throw partError;
 
-      if (partError) throw partError;
+        return {
+          session: session as DbStudySession,
+          participants: (participants || []) as DbParticipant[],
+        };
+      })();
 
-      return {
-        session: session as DbStudySession,
-        participants: (participants || []) as DbParticipant[],
-      };
+      return Promise.race([fetchPromise, timeoutPromise]);
     },
   });
 };
@@ -188,6 +199,26 @@ export const useUpdateSessionStatus = () => {
       if (error) throw error;
     },
     onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["sessions"] });
+    },
+  });
+};
+
+// Record distribution tx so we don't double-pay
+export const useSetDistributionTxId = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (input: { sessionId: string; txId: string }) => {
+      const { error } = await supabase
+        .from("study_sessions")
+        .update({ distribution_tx_id: input.txId })
+        .eq("id", input.sessionId);
+
+      if (error) throw error;
+    },
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({ queryKey: ["session", variables.sessionId] });
       queryClient.invalidateQueries({ queryKey: ["sessions"] });
     },
   });
